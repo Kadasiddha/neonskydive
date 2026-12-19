@@ -82,14 +82,17 @@ class RunResult:
     receipts: list[StepReceipt]
     message: str = ""
     metrics: dict[str, Any] = field(default_factory=dict)
+    workflow: dict[str, str] | None = None  # name + plan_sha256 when run from an approved workflow
 
     @property
     def exit_code(self) -> int:
         return EXIT_CODES.get(self.status, 1)
 
     def to_dict(self) -> dict[str, Any]:
-        d = asdict(self)
+        d = {"schema": "neonskydive.result", "schema_version": 1, **asdict(self)}
         d["exit_code"] = self.exit_code
+        if d["workflow"] is None:
+            del d["workflow"]
         return d
 
 
@@ -234,6 +237,7 @@ class Engine:
         self._last_progress: tuple[str, str] | None = None
         self._seen_steps: dict[tuple[str, str, str, str], int] = {}
         self._no_progress = 0
+        self.workflow: dict[str, str] | None = None  # set by workflows.run_workflow; recorded in result.json
 
     # ------------------------------------------------------------------
     def dry_run(self) -> RunResult:
@@ -249,6 +253,7 @@ class Engine:
                 status = "denied"
         result = RunResult(self.plan.task_id, status, "none", True, 0, 0, receipts,
                            "dry run: no adapter started, no action performed")
+        result.workflow = self.workflow
         self.evidence.result(result.to_dict())
         return result
 
@@ -590,7 +595,8 @@ class Engine:
 
     def _record(self, receipts: list[StepReceipt], r: StepReceipt) -> None:
         receipts.append(r)
-        self.evidence.receipt({"task_id": self.plan.task_id, **asdict(r)})
+        self.evidence.receipt({"schema": "neonskydive.receipt", "schema_version": 1,
+                               "task_id": self.plan.task_id, **asdict(r)})
         if self.on_step:
             self.on_step(r)
 
@@ -606,6 +612,7 @@ class Engine:
         }
         result = RunResult(self.plan.task_id, status, getattr(self.adapter, "name", "none"), False,
                            executed, duration, receipts, message, m)
+        result.workflow = self.workflow
         self.evidence.result(result.to_dict())
         return result
 

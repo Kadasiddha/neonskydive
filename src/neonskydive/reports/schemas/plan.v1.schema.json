@@ -1,0 +1,345 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "properties": {
+        "action_id": {
+          "title": "Action Id",
+          "type": "string"
+        },
+        "args": {
+          "additionalProperties": true,
+          "title": "Args",
+          "type": "object"
+        },
+        "declared_risk": {
+          "anyOf": [
+            {
+              "enum": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Declared Risk"
+        },
+        "expect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Postcondition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "grants": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Grants",
+          "type": "array"
+        },
+        "idempotent": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotent"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "type": {
+          "enum": [
+            "navigate",
+            "fill",
+            "click",
+            "read_text",
+            "assert_text"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action_id",
+        "type"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Budgets": {
+      "additionalProperties": false,
+      "description": "Hard ceilings. None means \"no extra ceiling beyond the built-in limits\".",
+      "properties": {
+        "max_attempts_total": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Attempts Total"
+        },
+        "max_memory_mb": {
+          "anyOf": [
+            {
+              "maximum": 65536,
+              "minimum": 64,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Memory Mb"
+        },
+        "max_model_calls": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Model Calls"
+        },
+        "max_model_tokens": {
+          "anyOf": [
+            {
+              "maximum": 2000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Model Tokens"
+        }
+      },
+      "title": "Budgets",
+      "type": "object"
+    },
+    "Permissions": {
+      "additionalProperties": false,
+      "description": "Operator-scoped grants. Everything not granted here is denied.",
+      "properties": {
+        "requests": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Requests",
+          "type": "array"
+        },
+        "submit_forms": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Submit Forms",
+          "type": "array"
+        }
+      },
+      "title": "Permissions",
+      "type": "object"
+    },
+    "Postcondition": {
+      "additionalProperties": false,
+      "description": "Optional check that runs after an action succeeds.",
+      "properties": {
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        },
+        "text_contains": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text Contains"
+        },
+        "url_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url Path"
+        }
+      },
+      "title": "Postcondition",
+      "type": "object"
+    },
+    "ProgressPolicy": {
+      "additionalProperties": false,
+      "description": "Stall/loop guard. The run pauses (needs review) instead of spinning.",
+      "properties": {
+        "max_no_progress": {
+          "default": 3,
+          "maximum": 20,
+          "minimum": 1,
+          "title": "Max No Progress",
+          "type": "integer"
+        },
+        "max_repeats": {
+          "default": 1,
+          "maximum": 20,
+          "minimum": 0,
+          "title": "Max Repeats",
+          "type": "integer"
+        }
+      },
+      "title": "ProgressPolicy",
+      "type": "object"
+    },
+    "RetryPolicy": {
+      "additionalProperties": false,
+      "description": "Bounded retry. Only applied where a retry cannot repeat a side effect.",
+      "properties": {
+        "backoff_s": {
+          "default": 0.25,
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Backoff S",
+          "type": "number"
+        },
+        "max_attempts": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        }
+      },
+      "title": "RetryPolicy",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/Kadasiddha/neonskydive/schemas/plan.v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "minItems": 1,
+      "title": "Actions",
+      "type": "array"
+    },
+    "allowed_origins": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Allowed Origins",
+      "type": "array"
+    },
+    "allowed_paths": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Allowed Paths",
+      "type": "array"
+    },
+    "budgets": {
+      "$ref": "#/$defs/Budgets"
+    },
+    "max_steps": {
+      "default": 20,
+      "maximum": 200,
+      "minimum": 1,
+      "title": "Max Steps",
+      "type": "integer"
+    },
+    "permissions": {
+      "$ref": "#/$defs/Permissions"
+    },
+    "progress": {
+      "$ref": "#/$defs/ProgressPolicy"
+    },
+    "retry": {
+      "$ref": "#/$defs/RetryPolicy"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "timeout_s": {
+      "default": 60.0,
+      "exclusiveMinimum": 0,
+      "maximum": 600.0,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "task_id",
+    "allowed_origins",
+    "actions"
+  ],
+  "title": "NeonSkydive plan v1",
+  "type": "object"
+}

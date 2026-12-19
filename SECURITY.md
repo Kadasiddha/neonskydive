@@ -28,6 +28,8 @@ the code enforces and what the test suite checks; anything not listed is not a g
 | Retries and recovery | Only idempotent steps or failures before dispatch are retried. A side-effecting step with an unknown outcome is marked `uncertain` and stops the run until an operator confirms. |
 | Loops and stalls | Repeated actions from the same page state, or state-changing actions that change nothing, pause the run (exit 5). |
 | Budgets | Steps, wall time, attempts, memory, model calls and model tokens are bounded. |
+| Approved workflows | A workflow runs only if its stored plan and approval record still match their SHA-256 digests, it has not expired and it still passes static policy. High-risk approvals come only from the record. |
+| MCP clients | Can list, describe, statically validate and run approved workflows only. No tool approves, edits, runs an arbitrary plan, adds approvals or chooses paths; unknown arguments are rejected. One run at a time. |
 | Desktop accessibility | Investigation and a fake backend only. NeonSkydive never requests OS accessibility permission. |
 
 ## Known gaps (not guaranteed)
@@ -42,6 +44,10 @@ the code enforces and what the test suite checks; anything not listed is not a g
   anything the plan format allows.
 - **The browser is Chromium.** A Chromium sandbox escape is out of scope.
 - **Evidence redaction** is pattern-based; review bundles before sharing them.
+- **Workflow store integrity** is checked with digests, not signatures: anyone who can write to the store
+  directory can also write a new approval. Keep it in a directory only you control.
+- **An MCP client sees results**, including redacted page text. An approved workflow should only read what
+  you are happy for that client (and its model provider) to see.
 
 ## Safe-use guidance
 - Point NeonSkydive only at sites you own or are explicitly authorized to automate, and follow their terms.

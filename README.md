@@ -7,7 +7,7 @@
 actions inside a browser it launches itself, and checks every step — and every network request the page makes
 — against what the plan explicitly allows. A model can *propose* a plan; it can never run one.
 
-> **Status: pre-alpha (0.1.0).** Tested on one machine: macOS arm64, Python 3.11 and 3.13. It is meant for
+> **Status: pre-alpha (0.1.0).** CI-tested on Linux, Windows and macOS (x64 and arm64). It is meant for
 > local fixtures and sites you own or are authorized to automate. Read [Known limitations](#known-limitations)
 > before pointing it at anything else.
 
@@ -27,6 +27,12 @@ actions inside a browser it launches itself, and checks every step — and every
 - **Redacted evidence**: per-step receipts, result and checkpoint; typed values are never stored.
 - **Optional planners**, off by default: scripted (offline tests), [NeonCoder](https://github.com/Kadasiddha/neoncoder)
   and other local OpenAI-compatible servers, and Anthropic's API (paid, two explicit opt-ins).
+- **Approved workflows**: a reviewed plan is frozen with its SHA-256 and the high-risk clicks you approved;
+  any later edit, expiry or stricter policy invalidates it.
+- **MCP server** (stdio, no extra dependency): MCP clients can list, inspect, validate and run *approved*
+  workflows. They cannot approve, edit, run arbitrary plans or widen permissions.
+- **Typed run reports**: versioned, closed JSON Schemas for plans, receipts and results
+  (`neonskydive schema`), and `neonskydive check-run` to validate a run directory.
 - **Evidence export** as a versioned, schema-checked JSON bundle for downstream analysis tools.
 - `neonskydive doctor` reports what is installed, including (read-only, never prompting) whether OS
   accessibility permission is present.
@@ -77,9 +83,9 @@ neonskydive doctor
 If `neonskydive` is not on `PATH`, use `python -m neonskydive`.
 
 Extras: `browser` (Playwright), `metrics` (psutil: memory budgets and measurements), `anthropic` (cloud
-planner), `dev` (tests). Without `browser`, only the `fake` adapter is available. Windows and Linux are
-configured in CI but **not yet verified**: until the Actions tab shows a passing run on a platform, treat it
-as unsupported there. Windows arm64 jobs are allowed to fail (Playwright support unverified).
+planner), `dev` (tests). Without `browser`, only the `fake` adapter is available. The CI matrix
+(Ubuntu 24.04, Windows 2025, macOS 15; x64 and arm64; Python 3.11 and 3.13) passed on 2026-12-19, including
+the headless-Chromium tests. Windows arm64 jobs are allowed to fail, because Playwright support there is new.
 
 ## Usage
 All examples run against the bundled local fixture; `--fixture` starts it on a random loopback port and fills
@@ -121,6 +127,51 @@ Evidence goes to `runs/<task_id>/` (`receipts.jsonl`, `result.json`, `checkpoint
 Recovery: `--resume` replays idempotent steps, skips completed clicks and blocks on uncertain ones until you
 pass `--confirm-done ID` or `--confirm-not-done ID`. `--approve ID` approves one escalated click.
 
+## Approved workflows
+Review a plan once, then re-run exactly that plan:
+```sh
+neonskydive workflow approve examples/fixture_form.json --name form-demo   # shows the summary, asks you to confirm
+neonskydive workflow list
+neonskydive workflow show form-demo
+neonskydive workflow run form-demo --fixture
+neonskydive workflow revoke form-demo                                      # keeps an audit copy in archive/
+```
+The record (default store `.neonskydive/workflows/`) holds the exact plan text, its SHA-256, the high-risk
+clicks pre-approved with `--approve ACTION_ID`, and an optional expiry (`--expires-days N`). A run re-checks
+all of it: an edited plan or record, an expired approval, or a plan that no longer passes the (possibly
+stricter) static policy is refused. Nothing at run time can add approvals, origins or grants. Approval needs a
+terminal confirmation or an explicit `--yes`.
+
+## MCP server
+```sh
+neonskydive mcp --store .neonskydive/workflows            # stdio; add --fixture to serve the local test site
+```
+Example client entry (most MCP clients use this shape):
+```json
+{"mcpServers": {"neonskydive": {"command": "neonskydive", "args": ["mcp", "--store", "/path/to/workflows"]}}}
+```
+| Tool | What it does |
+|---|---|
+| `list_workflows` | Approved workflows and whether each is still valid (read-only) |
+| `describe_workflow` | Origins, actions, grants and pre-approved clicks of one workflow; fill values never shown |
+| `validate_plan` | Schema and static policy check of a plan; it cannot approve it |
+| `run_workflow` | Runs an approved workflow (or `dry_run`), one at a time; returns the receipts |
+
+The person who starts the server picks the store, the adapter and whether the fixture is served; a client can
+pick only a workflow name and `dry_run`. Page text in results is labelled `untrusted_page_text`. MCP
+cancellation stops a run after the current step. Protocol messages are newline-delimited JSON-RPC on stdout;
+diagnostics go to stderr.
+
+## Typed run reports
+`receipts.jsonl` lines and `result.json` carry `schema` / `schema_version` (`neonskydive.receipt` /
+`neonskydive.result`, version 1). The schemas are closed (unknown fields are errors) and ship with the package:
+```sh
+neonskydive schema receipt > receipt.v1.schema.json   # also: plan, result, bundle
+neonskydive check-run runs/fixture-form-demo          # exit 0 if every receipt and the result match
+```
+Runs started from a workflow record its name and plan hash in `result.json`. Tools such as NeonREA can
+validate a run instead of reading it loosely; `export-neonrea` still produces the evidence bundle.
+
 ## Local AI and cloud providers
 `neonskydive plan TASK --config CFG [--observe]` asks a model for actions and writes a plan file for review.
 It never executes anything. The task fixes the scope (origins, permissions, budgets); the model only proposes
@@ -148,7 +199,8 @@ Summary — the full model, guarantees and known gaps are in [SECURITY.md](SECUR
 - **Never requested**: OS accessibility permission, the user's browser profile, cloud access by default.
 
 ## Known limitations
-- Pre-alpha; one tested platform (macOS arm64). Windows, Linux and x64 are CI targets, not yet verified.
+- Pre-alpha. CI runs the unit and end-to-end tests on Linux, Windows and macOS (x64 and arm64) with Python
+  3.11 and 3.13; day-to-day use has been on macOS arm64 only.
 - Chromium only. No logged-in sessions, uploads, downloads or multi-tab flows.
 - For HTTPS redirect hops to an *allowed* origin the proxy sees only the host, not the method or path.
 - Risky-label detection is keyword-based and will over- and under-trigger.

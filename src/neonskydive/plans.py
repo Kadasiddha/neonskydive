@@ -223,7 +223,11 @@ class PlanError(Exception):
 
 def load_plan(path: str | Path, substitutions: dict[str, str] | None = None) -> Plan:
     """Load a plan file. `substitutions` replaces ${NAME} placeholders before parsing."""
-    text = Path(path).read_text(encoding="utf-8")
+    return parse_plan(Path(path).read_text(encoding="utf-8"), substitutions)
+
+
+def parse_plan(text: str, substitutions: dict[str, str] | None = None) -> Plan:
+    """Parse plan JSON text. `substitutions` replaces ${NAME} placeholders before parsing."""
     for key, value in (substitutions or {}).items():
         text = text.replace("${" + key + "}", value)
     leftover = re.findall(r"\$\{([A-Z_]+)\}", text)

@@ -7,6 +7,12 @@
     neonskydive plan TASK --config CFG [--observe] [--fixture] [--allow-cloud] [--out PLAN]
     neonskydive export-neonrea RUN_DIR [--out FILE]
     neonskydive fixture [--port N]
+    neonskydive workflow approve PLAN --name NAME [--approve ACTION_ID ...] [--expires-days N] [--yes]
+    neonskydive workflow list | show NAME | revoke NAME
+    neonskydive workflow run NAME [--adapter A] [--fixture] [--dry-run] [--out DIR] [--json]
+    neonskydive schema plan|receipt|result|bundle
+    neonskydive check-run RUN_DIR
+    neonskydive mcp [--store DIR] [--adapter A] [--fixture]
 """
 
 from __future__ import annotations
@@ -74,6 +80,44 @@ def _parser() -> argparse.ArgumentParser:
 
     f = sub.add_parser("fixture", help="serve the controlled fixture on 127.0.0.1 until Ctrl-C")
     f.add_argument("--port", type=int, default=8765)
+
+    w = sub.add_parser("workflow", help="approve, list, show, run or revoke saved, reviewed plans")
+    w.add_argument("--store", default=None, help="workflow store directory (default: .neonskydive/workflows)")
+    wsub = w.add_subparsers(dest="wcmd", required=True)
+    wa = wsub.add_parser("approve", help="review a plan and save it as an approved workflow")
+    wa.add_argument("plan")
+    wa.add_argument("--name", required=True)
+    wa.add_argument("--approve", action="append", default=[], metavar="ACTION_ID",
+                    help="pre-approve one high-risk click by id (repeatable); stored with the workflow")
+    wa.add_argument("--expires-days", type=int, default=None, help="approval lapses after N days")
+    wa.add_argument("--by", default=None, help="optional approver label stored in the record")
+    wa.add_argument("--note", default=None)
+    wa.add_argument("--replace", action="store_true", help="replace an existing workflow (old one is archived)")
+    wa.add_argument("--yes", action="store_true", help="approve without the interactive confirmation")
+    wsub.add_parser("list", help="list workflows and whether each is still valid")
+    ws = wsub.add_parser("show", help="show what an approved workflow may do")
+    ws.add_argument("name")
+    wr = wsub.add_parser("run", help="run an approved workflow exactly as approved")
+    wr.add_argument("name")
+    wr.add_argument("--adapter", choices=ADAPTERS, default="playwright")
+    wr.add_argument("--fixture", action="store_true", help="serve the local fixture for ${FIXTURE_ORIGIN} plans")
+    wr.add_argument("--dry-run", action="store_true")
+    wr.add_argument("--out", default=None)
+    wr.add_argument("--headed", action="store_true")
+    wr.add_argument("--json", action="store_true")
+    wv = wsub.add_parser("revoke", help="revoke a workflow (an audit copy is kept in the store's archive/)")
+    wv.add_argument("name")
+
+    sc = sub.add_parser("schema", help="print a JSON Schema: plan, receipt, result or bundle")
+    sc.add_argument("kind", choices=["plan", "receipt", "result", "bundle"])
+
+    cr = sub.add_parser("check-run", help="validate a run directory against the receipt and result schemas")
+    cr.add_argument("run_dir")
+
+    m = sub.add_parser("mcp", help="serve approved workflows to MCP clients over stdio")
+    m.add_argument("--store", default=None, help="workflow store directory (default: .neonskydive/workflows)")
+    m.add_argument("--adapter", choices=ADAPTERS, default="playwright")
+    m.add_argument("--fixture", action="store_true", help="allow workflows that target the local fixture")
 
     d = sub.add_parser("doctor", help="report optional capabilities (read-only; never asks for OS permissions)")
     d.add_argument("--json", action="store_true", help="machine-readable output")
@@ -339,10 +383,103 @@ def _chromium_path() -> str | None:
         return None
 
 
+def _cmd_workflow(args) -> int:
+    from .workflows import DEFAULT_STORE, WorkflowError, WorkflowStore, describe, run_workflow, static_check
+
+    store = WorkflowStore(args.store or DEFAULT_STORE)
+    try:
+        if args.wcmd == "approve":
+            text = Path(args.plan).read_text(encoding="utf-8")
+            plan, denials = static_check(text)
+            print(json.dumps(describe(plan), indent=2))
+            if denials:
+                print("refused: plan fails static policy: " + "; ".join(denials), file=sys.stderr)
+                return 3
+            if args.approve:
+                print(f"pre-approved high-risk clicks: {', '.join(sorted(set(args.approve)))}")
+            if not args.yes:
+                if not sys.stdin.isatty():
+                    print("refused: approval needs a terminal confirmation or --yes", file=sys.stderr)
+                    return EXIT_INVALID
+                answer = input(f"Approve this plan as workflow {args.name!r}? Type the name to confirm: ")
+                if answer.strip() != args.name:
+                    print("not approved", file=sys.stderr)
+                    return 1
+            rec = store.approve(text, args.name, approved_actions=args.approve, approved_by=args.by,
+                                note=args.note, expires_days=args.expires_days, replace=args.replace)
+            print(f"approved workflow {rec.name} (plan sha256 {rec.plan_sha256[:16]}...)"
+                  + (f", expires {rec.expires_at}" if rec.expires_at else ""))
+            return 0
+        if args.wcmd == "list":
+            rows = store.list()
+            if not rows:
+                print(f"no workflows in {store.root}")
+            for r in rows:
+                if r["status"] == "approved":
+                    print(f"{r['name']:<24} approved  {r['actions']} actions  task={r['task_id']}"
+                          + (f"  expires={r['expires_at']}" if r["expires_at"] else ""))
+                else:
+                    print(f"{r['name']:<24} INVALID   {r['reason']}")
+            return 0
+        if args.wcmd == "show":
+            rec = store.load(args.name)
+            plan, _ = static_check(rec.plan_text)
+            print(json.dumps({"name": rec.name, "plan_sha256": rec.plan_sha256, "approved_at": rec.approved_at,
+                              "approved_by": rec.approved_by, "expires_at": rec.expires_at, "note": rec.note,
+                              "approved_actions": rec.approved_actions, "plan": describe(plan)}, indent=2))
+            return 0
+        if args.wcmd == "revoke":
+            dest = store.revoke(args.name)
+            print(f"revoked {args.name}; audit copy: {dest}")
+            return 0
+        # run
+        cancel = threading.Event()
+        with _two_stage_sigint(cancel):
+            res = run_workflow(store, args.name, adapter=args.adapter, fixture=args.fixture, out=args.out,
+                               dry_run=args.dry_run, cancel=cancel, headless=not args.headed,
+                               on_step=None if (args.json or args.dry_run) else _print_step)
+        _summary(res, args.json, printed=not (args.json or args.dry_run))
+        return res.exit_code
+    except (WorkflowError, OSError) as e:
+        print(f"workflow error: {e}", file=sys.stderr)
+        return EXIT_INVALID
+    except AdapterError as e:
+        print(f"adapter error: {e}", file=sys.stderr)
+        return 1
+
+
+def _cmd_schema(args) -> int:
+    from .reports.models import schema_text
+
+    sys.stdout.write(schema_text(args.kind))
+    return 0
+
+
+def _cmd_check_run(args) -> int:
+    from .reports.models import check_run_dir
+
+    errors = check_run_dir(args.run_dir)
+    for e in errors[:50]:
+        print(e, file=sys.stderr)
+    if errors:
+        print(f"{len(errors)} problem(s) in {args.run_dir}", file=sys.stderr)
+        return EXIT_INVALID
+    print(f"{args.run_dir}: receipts and result match schema v1")
+    return 0
+
+
+def _cmd_mcp(args) -> int:
+    from .mcp_server import serve
+    from .workflows import DEFAULT_STORE
+
+    return serve(store=args.store or DEFAULT_STORE, adapter=args.adapter, fixture=args.fixture)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     handler = {"fixture": _cmd_fixture, "validate": _cmd_validate, "run": _cmd_run, "plan": _cmd_plan,
-               "export-neonrea": _cmd_export, "doctor": _cmd_doctor}[args.cmd]
+               "export-neonrea": _cmd_export, "doctor": _cmd_doctor, "workflow": _cmd_workflow,
+               "schema": _cmd_schema, "check-run": _cmd_check_run, "mcp": _cmd_mcp}[args.cmd]
     return handler(args)
 
 

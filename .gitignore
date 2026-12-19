@@ -15,6 +15,9 @@ plans/
 # Local assistant settings: never committed
 .claude/
 
+# Local approved-workflow store (per machine; holds plans you approved)
+.neonskydive/
+
 # Internal documents stay local and are never published (minimal public repository policy).
 docs/
 AGENTS.md
