@@ -12,6 +12,9 @@ coverage.xml
 htmlcov/
 plans/
 
+# Local assistant settings: never committed
+.claude/
+
 # Internal documents stay local and are never published (minimal public repository policy).
 docs/
 AGENTS.md
