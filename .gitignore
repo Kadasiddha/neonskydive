@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+runs/
+*.egg-info/
+dist/
+.env
+.coverage
+coverage.xml
+htmlcov/
+plans/
+
+# Internal documents stay local and are never published (minimal public repository policy).
+docs/
+AGENTS.md
+CLAUDE.md
+*HANDOFF*.md
+*PROGRESS*.md
+*ROADMAP*.md
+*ARCHITECTURE*.md
+*PROJECT_DETAILS*.md
+*ACCEPTANCE*.md
+tools/

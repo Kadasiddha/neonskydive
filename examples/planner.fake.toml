@@ -1,0 +1,6 @@
+# Deterministic offline planner (no model). Used by tests and demos.
+[planner]
+provider = "fake"
+script = "tests/fixtures/planner/ok.json"
+max_calls = 2
+max_tokens = 8000

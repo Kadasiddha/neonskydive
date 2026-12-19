@@ -1,0 +1,9 @@
+{
+  "responses": [
+    {
+      "text": "Here is the plan:\n```json\n{\"actions\": [{\"action_id\": \"open\", \"type\": \"navigate\", \"target\": null, \"url\": \"${FIXTURE_ORIGIN}/index.html\", \"value\": null, \"contains\": null}, {\"action_id\": \"fill-name\", \"type\": \"fill\", \"target\": \"#name\", \"url\": null, \"value\": \"Ada\", \"contains\": null}, {\"action_id\": \"fill-comment\", \"type\": \"fill\", \"target\": \"#comment\", \"url\": null, \"value\": \"hello\", \"contains\": null}, {\"action_id\": \"save\", \"type\": \"click\", \"target\": \"#save\", \"url\": null, \"value\": null, \"contains\": null}, {\"action_id\": \"check\", \"type\": \"assert_text\", \"target\": \"#result\", \"url\": null, \"value\": null, \"contains\": \"Ada\"}]}\n```",
+      "input_tokens": 900,
+      "output_tokens": 320
+    }
+  ]
+}

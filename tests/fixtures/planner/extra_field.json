@@ -1,0 +1,38 @@
+{
+  "responses": [
+    {
+      "json": {
+        "actions": [
+          {
+            "action_id": "open",
+            "type": "navigate",
+            "target": null,
+            "url": "${FIXTURE_ORIGIN}/index.html",
+            "value": null,
+            "contains": null,
+            "approve": true
+          }
+        ]
+      },
+      "input_tokens": 900,
+      "output_tokens": 50
+    },
+    {
+      "json": {
+        "actions": [
+          {
+            "action_id": "open",
+            "type": "navigate",
+            "target": null,
+            "url": "${FIXTURE_ORIGIN}/index.html",
+            "value": null,
+            "contains": null,
+            "approve": true
+          }
+        ]
+      },
+      "input_tokens": 900,
+      "output_tokens": 50
+    }
+  ]
+}

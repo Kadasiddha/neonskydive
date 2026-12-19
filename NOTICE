@@ -1,0 +1,6 @@
+NeonSkydive
+Copyright 2026 NeonSkydive contributors
+
+This product includes original code licensed under the Apache License, Version 2.0
+(see LICENSE). Third-party dependencies are not vendored; they are installed separately
+and keep their own licenses (see the Third-party dependencies section of README.md).

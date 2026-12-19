@@ -1,0 +1,10 @@
+{
+  "task_id": "planned-fixture-form",
+  "goal": "On the contact fixture, enter the name Ada and the comment 'hello', save the form, and confirm the result mentions Ada.",
+  "start_url": "${FIXTURE_ORIGIN}/index.html",
+  "allowed_origins": ["${FIXTURE_ORIGIN}"],
+  "max_steps": 10,
+  "timeout_s": 30,
+  "budgets": {"max_model_calls": 2, "max_model_tokens": 8000},
+  "permissions": {"submit_forms": ["/submit"]}
+}

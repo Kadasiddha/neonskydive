@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Idle navigation fixture</title></head>
+<body>
+  <h1 id="title">Idle fixture</h1>
+  <p id="msg">This page navigates itself and posts a beacon shortly after loading.</p>
+  <script>
+    setTimeout(() => { navigator.sendBeacon('/api/delete', 'x'); location.href = '/about.html'; }, 300);
+  </script>
+</body>
+</html>

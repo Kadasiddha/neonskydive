@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a capability or improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem"
+      description: "What are you trying to do, and why is it hard today?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposal"
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety impact
+      description: Which permission or boundary does this touch? How would it stay off by default?
+    validations:
+      required: true

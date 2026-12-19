@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task_id": "granted-request-demo",
+  "allowed_origins": ["${FIXTURE_ORIGIN}"],
+  "max_steps": 5,
+  "timeout_s": 30,
+  "permissions": {"requests": ["POST /api/notes"]},
+  "actions": [
+    {"action_id": "open", "type": "navigate", "args": {"url": "${FIXTURE_ORIGIN}/toctou.html"}},
+    {"action_id": "add-note", "type": "click", "target": "#add-note", "grants": ["POST /api/notes"]},
+    {"action_id": "check", "type": "assert_text", "target": "#status", "args": {"contains": "note saved"}},
+    {"action_id": "refresh", "type": "click", "target": "#refresh-btn"}
+  ]
+}

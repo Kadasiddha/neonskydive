@@ -1,0 +1,12 @@
+# Local NeonCoder server: start it first, e.g.
+#   ./neoncoder serve -m models/qwen2.5-coder-7b-q4_0/model.gguf --port 8080
+# Loopback only; nothing leaves the machine. No paid calls.
+[planner]
+provider = "neoncoder"
+model = "qwen2.5-coder-7b"
+base_url = "http://127.0.0.1:8080/v1"
+# api_key_env = "NEONCODER_API_KEY"   # only if the server was started with --api-key
+max_calls = 2
+max_tokens = 12000
+max_output_tokens = 1500
+timeout_s = 300

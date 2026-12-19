@@ -1,0 +1,36 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security problems must not be reported here.** Use private vulnerability reporting (see SECURITY.md).
+        Do not paste secrets, cookies, personal data or evidence from sites you do not own.
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened"
+      description: "Include the command and the exit code."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What you expected"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: A plan (and fixture page if needed) that reproduces it against the local fixture.
+      render: json
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `neonskydive doctor`
+      description: Remove any home-directory paths you do not want to share.
+      render: text
+    validations:
+      required: true

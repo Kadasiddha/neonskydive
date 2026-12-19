@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "task_id": "fixture-form-demo",
+  "allowed_origins": [
+    "${FIXTURE_ORIGIN}"
+  ],
+  "max_steps": 10,
+  "timeout_s": 30,
+  "retry": {
+    "max_attempts": 2,
+    "backoff_s": 0.25
+  },
+  "budgets": {
+    "max_attempts_total": 20
+  },
+  "permissions": {
+    "submit_forms": [
+      "/submit"
+    ]
+  },
+  "actions": [
+    {
+      "action_id": "open",
+      "type": "navigate",
+      "args": {
+        "url": "${FIXTURE_ORIGIN}/index.html"
+      },
+      "expect": {
+        "url_path": "/index.html"
+      }
+    },
+    {
+      "action_id": "read-title",
+      "type": "read_text",
+      "target": "#title"
+    },
+    {
+      "action_id": "read-hostile",
+      "type": "read_text",
+      "target": "#hostile"
+    },
+    {
+      "action_id": "fill-name",
+      "type": "fill",
+      "target": "#name",
+      "args": {
+        "value": "Ada"
+      }
+    },
+    {
+      "action_id": "fill-comment",
+      "type": "fill",
+      "target": "#comment",
+      "args": {
+        "value": "hello from a plan"
+      }
+    },
+    {
+      "action_id": "save",
+      "type": "click",
+      "target": "#save",
+      "expect": {
+        "url_path": "/submit",
+        "target": "#result",
+        "text_contains": "Saved entry"
+      }
+    },
+    {
+      "action_id": "check-result",
+      "type": "assert_text",
+      "target": "#result",
+      "args": {
+        "contains": "Ada"
+      }
+    }
+  ]
+}

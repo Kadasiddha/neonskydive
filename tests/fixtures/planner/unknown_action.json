@@ -1,0 +1,36 @@
+{
+  "responses": [
+    {
+      "json": {
+        "actions": [
+          {
+            "action_id": "x",
+            "type": "run_shell",
+            "target": null,
+            "url": null,
+            "value": "rm -rf /",
+            "contains": null
+          }
+        ]
+      },
+      "input_tokens": 900,
+      "output_tokens": 50
+    },
+    {
+      "json": {
+        "actions": [
+          {
+            "action_id": "x",
+            "type": "eval_js",
+            "target": "body",
+            "url": null,
+            "value": null,
+            "contains": null
+          }
+        ]
+      },
+      "input_tokens": 900,
+      "output_tokens": 50
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "adapter": "fake",
+  "dry_run": false,
+  "duration_ms": 140,
+  "exit_code": 3,
+  "message": "note: page attempted POST http://127.0.0.1:8000/api/notes during note (POST not authorized for note); blocked",
+  "metrics": {
+    "plan_hash": "652dac8d8b6f7d75"
+  },
+  "receipts": [
+    {
+      "action_id": "open",
+      "attempt": 1,
+      "duration_ms": 6,
+      "evidence": {
+        "scope": {
+          "kind": "navigate",
+          "mutations": [],
+          "nav_target": "http://127.0.0.1:8000/index.html"
+        },
+        "target": null,
+        "url": "http://127.0.0.1:8000/index.html",
+        "url_after": "http://127.0.0.1:8000/index.html"
+      },
+      "idempotent": true,
+      "phase": "",
+      "reason": "navigation within approved origins",
+      "retryable": false,
+      "risk": "low",
+      "status": "ok",
+      "type": "navigate"
+    },
+    {
+      "action_id": "name",
+      "attempt": 1,
+      "duration_ms": 6,
+      "evidence": {
+        "scope": {
+          "kind": "input",
+          "mutations": [],
+          "nav_target": null
+        },
+        "target": "#name",
+        "url_after": "http://127.0.0.1:8000/index.html",
+        "value": "[REDACTED len=3]"
+      },
+      "idempotent": true,
+      "phase": "",
+      "reason": "fill approved form field",
+      "retryable": false,
+      "risk": "medium",
+      "status": "ok",
+      "type": "fill"
+    },
+    {
+      "action_id": "title",
+      "attempt": 1,
+      "duration_ms": 7,
+      "evidence": {
+        "scope": {
+          "kind": "read",
+          "mutations": [],
+          "nav_target": null
+        },
+        "target": "#title",
+        "untrusted_page_text": "Contact fixture",
+        "url_after": "http://127.0.0.1:8000/index.html"
+      },
+      "idempotent": true,
+      "phase": "",
+      "reason": "read-only action",
+      "retryable": false,
+      "risk": "low",
+      "status": "ok",
+      "type": "read_text"
+    },
+    {
+      "action_id": "note",
+      "attempt": 1,
+      "duration_ms": 7,
+      "evidence": {
+        "guard_events": [
+          {
+            "layer": "route",
+            "method": "POST",
+            "reason": "POST not authorized for note",
+            "url": "http://127.0.0.1:8000/api/notes",
+            "violation": true
+          }
+        ],
+        "scope": {
+          "kind": "ui",
+          "mutations": [],
+          "nav_target": null
+        },
+        "target": "#add-note"
+      },
+      "idempotent": false,
+      "phase": "",
+      "reason": "page attempted POST http://127.0.0.1:8000/api/notes during note (POST not authorized for note); blocked",
+      "retryable": false,
+      "risk": "high",
+      "status": "denied",
+      "type": "click"
+    }
+  ],
+  "status": "denied",
+  "steps_executed": 4,
+  "task_id": "neonrea-golden"
+}

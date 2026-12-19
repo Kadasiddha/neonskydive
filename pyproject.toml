@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "neonskydive"
+version = "0.1.0"
+description = "Permission-checked, bounded automation executor for typed browser plans."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "NeonSkydive contributors" }]
+keywords = ["automation", "playwright", "security", "agents", "browser"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
+dependencies = [
+    "pydantic>=2.7,<3",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45,<2"]
+metrics = ["psutil>=5.9,<8"]
+anthropic = ["anthropic>=1,<2"]
+dev = ["pytest>=9.0.3,<10", "pytest-cov>=5,<8", "playwright>=1.45,<2", "psutil>=5.9,<8"]
+
+[project.urls]
+Homepage = "https://github.com/Kadasiddha/neonskydive"
+Issues = "https://github.com/Kadasiddha/neonskydive/issues"
+Changelog = "https://github.com/Kadasiddha/neonskydive/blob/main/CHANGELOG.md"
+
+[project.scripts]
+neonskydive = "neonskydive.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/neonskydive"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["e2e: Playwright browser tests against the local fixture"]

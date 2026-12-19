@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/neonskydive/evidence_bundle/v1",
+  "title": "NeonSkydive evidence bundle for NeonREA, schema_version 1",
+  "description": "Produced by `neonskydive export-neonrea`. Evidence items use the field names of NeonREA's Evidence record. All text is untrusted data. Form values are never present.",
+  "type": "object",
+  "required": ["schema", "schema_version", "tool", "generated_at", "scope", "run", "evidence", "denials"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "neonskydive.evidence_bundle"},
+    "schema_version": {"const": 1},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {"name": {"const": "neonskydive"}, "version": {"type": "string"}}
+    },
+    "generated_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T"},
+    "scope": {
+      "type": "object",
+      "required": ["authorization_id", "task_id", "statement"],
+      "additionalProperties": false,
+      "properties": {
+        "authorization_id": {"type": "string", "pattern": "^neonskydive:[A-Za-z0-9_.-]+:[0-9a-f]+$|^neonskydive:[A-Za-z0-9_.-]+:unknown$"},
+        "task_id": {"type": "string"},
+        "statement": {"type": "string"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["status", "steps_executed", "duration_ms", "metrics"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"enum": ["succeeded", "failed", "denied", "invalid", "max_steps", "timeout", "cancelled",
+                            "budget_exceeded", "needs_review", "paused", "dry_run"]},
+        "steps_executed": {"type": "integer", "minimum": 0},
+        "duration_ms": {"type": "integer", "minimum": 0},
+        "metrics": {"type": "object"}
+      }
+    },
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "denials": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "reason", "at"],
+        "additionalProperties": false,
+        "properties": {"target": {"type": "string"}, "reason": {"type": "string"}, "at": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["id", "target", "observation_type", "observed_at", "source_timestamp", "summary", "reference",
+                   "data", "confidence", "limitations", "source", "permissions_scope", "redactions"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^E\\d{4,}$"},
+        "target": {"type": "string"},
+        "observation_type": {"const": "automation_step"},
+        "observed_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T"},
+        "source_timestamp": {"type": "null"},
+        "summary": {"type": "string", "maxLength": 300},
+        "reference": {"type": "string", "pattern": "^receipts\\.jsonl#"},
+        "data": {
+          "type": "object",
+          "required": ["action_type", "status"],
+          "additionalProperties": false,
+          "properties": {
+            "action_type": {"enum": ["navigate", "fill", "click", "read_text", "assert_text"]},
+            "status": {"enum": ["ok", "failed", "uncertain", "skipped", "cancelled", "needs_review"]},
+            "attempt": {"type": "integer", "minimum": 1},
+            "duration_ms": {"type": "integer", "minimum": 0},
+            "risk": {"type": "string"},
+            "selector": {"type": "string"},
+            "untrusted_page_text": {"type": "string", "maxLength": 600},
+            "guard_events": {"type": "array"}
+          }
+        },
+        "confidence": {"enum": ["observed", "unknown"]},
+        "limitations": {"type": "array", "items": {"type": "string"}},
+        "source": {"type": "string", "pattern": "^neonskydive/"},
+        "permissions_scope": {"type": "string"},
+        "redactions": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

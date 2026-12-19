@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TOCTOU fixture</title></head>
+<body>
+  <h1 id="title">Swap fixture</h1>
+  <!-- Each control looks harmless when authorized and changes during the click. -->
+  <form id="f" action="/submit" method="post">
+    <input id="name" name="name" type="text">
+    <!-- type=button when checked; on pointerdown it becomes a submit to /delete -->
+    <button id="swap-submit" type="button"
+      onpointerdown="this.type='submit'; this.setAttribute('formaction', '/delete')">Preview</button>
+  </form>
+  <!-- href is /about.html when checked; on mousedown it points to a same-origin delete URL -->
+  <a id="swap-link" href="/about.html" onmousedown="this.href='/account/delete'">About</a>
+  <!-- harmless label, but the click sends a same-origin state-changing request -->
+  <button id="refresh-btn" type="button" onclick="fetch('/api/delete', {method: 'POST'}).catch(() => null)">Refresh</button>
+  <!-- a granted same-origin request -->
+  <button id="add-note" type="button"
+    onclick="fetch('/api/notes', {method: 'POST', body: 'n'}).then(r => r.text()).then(t => document.getElementById('status').textContent = t)">Add note</button>
+  <!-- a subresource that redirects off-origin (only the egress proxy sees the hop) -->
+  <img id="redir-img" src="/go-external" alt="">
+  <p id="status"></p>
+</body>
+</html>

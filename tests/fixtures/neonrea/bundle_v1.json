@@ -1,0 +1,118 @@
+{
+  "denials": [
+    {
+      "at": "2026-12-19T12:00:00+00:00",
+      "reason": "page attempted POST http://127.0.0.1:8000/api/notes during note (POST not authorized for note); blocked",
+      "target": "#add-note"
+    }
+  ],
+  "evidence": [
+    {
+      "confidence": "observed",
+      "data": {
+        "action_type": "navigate",
+        "attempt": 1,
+        "duration_ms": 6,
+        "risk": "low",
+        "status": "ok"
+      },
+      "id": "E0001",
+      "limitations": [
+        "Recorded by an automation executor, not an analyzer; no findings are implied.",
+        "Form values were never stored; page text is redacted and truncated.",
+        "Only origins approved in the plan were contacted."
+      ],
+      "observation_type": "automation_step",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "permissions_scope": "neonskydive:neonrea-golden:652dac8d8b6f7d75",
+      "redactions": [
+        "form_values",
+        "secret_patterns"
+      ],
+      "reference": "receipts.jsonl#open@1",
+      "source": "neonskydive/fake",
+      "source_timestamp": null,
+      "summary": "navigate open: ok (navigation within approved origins)",
+      "target": "http://127.0.0.1:8000/index.html"
+    },
+    {
+      "confidence": "observed",
+      "data": {
+        "action_type": "fill",
+        "attempt": 1,
+        "duration_ms": 6,
+        "risk": "medium",
+        "selector": "#name",
+        "status": "ok"
+      },
+      "id": "E0002",
+      "limitations": [
+        "Recorded by an automation executor, not an analyzer; no findings are implied.",
+        "Form values were never stored; page text is redacted and truncated.",
+        "Only origins approved in the plan were contacted."
+      ],
+      "observation_type": "automation_step",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "permissions_scope": "neonskydive:neonrea-golden:652dac8d8b6f7d75",
+      "redactions": [
+        "form_values",
+        "secret_patterns"
+      ],
+      "reference": "receipts.jsonl#name@1",
+      "source": "neonskydive/fake",
+      "source_timestamp": null,
+      "summary": "fill name: ok (fill approved form field)",
+      "target": "http://127.0.0.1:8000/index.html"
+    },
+    {
+      "confidence": "observed",
+      "data": {
+        "action_type": "read_text",
+        "attempt": 1,
+        "duration_ms": 7,
+        "risk": "low",
+        "selector": "#title",
+        "status": "ok",
+        "untrusted_page_text": "Contact fixture"
+      },
+      "id": "E0003",
+      "limitations": [
+        "Recorded by an automation executor, not an analyzer; no findings are implied.",
+        "Form values were never stored; page text is redacted and truncated.",
+        "Only origins approved in the plan were contacted."
+      ],
+      "observation_type": "automation_step",
+      "observed_at": "2026-12-19T12:00:00+00:00",
+      "permissions_scope": "neonskydive:neonrea-golden:652dac8d8b6f7d75",
+      "redactions": [
+        "form_values",
+        "secret_patterns"
+      ],
+      "reference": "receipts.jsonl#title@1",
+      "source": "neonskydive/fake",
+      "source_timestamp": null,
+      "summary": "read_text title: ok (read-only action)",
+      "target": "http://127.0.0.1:8000/index.html"
+    }
+  ],
+  "generated_at": "2026-12-19T12:00:00+00:00",
+  "run": {
+    "duration_ms": 140,
+    "metrics": {
+      "plan_hash": "652dac8d8b6f7d75"
+    },
+    "status": "denied",
+    "steps_executed": 4
+  },
+  "schema": "neonskydive.evidence_bundle",
+  "schema_version": 1,
+  "scope": {
+    "authorization_id": "neonskydive:neonrea-golden:652dac8d8b6f7d75",
+    "statement": "Plan-scoped automation run; origins limited to the plan's allow-list.",
+    "task_id": "neonrea-golden"
+  },
+  "tool": {
+    "name": "neonskydive",
+    "version": "0.1.0"
+  }
+}
