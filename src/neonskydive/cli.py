@@ -225,7 +225,7 @@ def _observe(task, adapter_name: str, origin: str | None) -> str:
 
 
 def _cmd_plan(args) -> int:
-    from .planners import PlannerError, Task, load_config, make_provider, plan_task
+    from .planners import PlannerError, Task, disclosure, load_config, make_provider, plan_task
 
     with contextlib.ExitStack() as stack:
         origin = None
@@ -257,7 +257,7 @@ def _cmd_plan(args) -> int:
                 return 1
         if origin and hasattr(provider, "substitutions"):
             provider.substitutions["FIXTURE_ORIGIN"] = origin  # scripted (fake) provider only
-        print(f"planner: {provider.name} ({'local' if provider.is_local else 'CLOUD'})", file=sys.stderr)
+        print(disclosure(task, provider, cfg, observation), file=sys.stderr)
         try:
             plan, usage = plan_task(task, provider, cfg, observation)
         except PlannerError as e:

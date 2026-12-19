@@ -7,6 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor 
 ### Security
 - WebSocket connections are refused before connecting and recorded as guard events (their messages cannot be
   inspected or scoped per action). Previously they were only origin-checked.
+- `neonskydive plan` now states, before any model call, where the request goes (local or cloud), what it
+  contains (sizes only) and the call/token limits.
 
 ## [0.1.0] - unreleased (first public version, pre-alpha)
 ### Added

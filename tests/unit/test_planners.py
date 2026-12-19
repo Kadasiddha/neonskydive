@@ -204,3 +204,18 @@ def test_openai_compatible_errors(stub):
         OpenAICompatibleProvider("http://127.0.0.1:9/v1", "m", timeout_s=2).complete("s", "u", max_output_tokens=1)
     with pytest.raises(PlannerError, match="NOT_SET_VAR"):
         OpenAICompatibleProvider(f"{stub}/v1", "m", api_key_env="NOT_SET_VAR").complete("s", "u", max_output_tokens=1)
+
+
+def test_disclosure_says_where_and_what_without_content():
+    from neonskydive.planners import disclosure
+
+    secret_page = "Welcome Ada, your token is sk-test-0123456789abcdefABCDEF"
+    local = OpenAICompatibleProvider("http://127.0.0.1:18080/v1", "m")
+    text = disclosure(TASK, local, CFG, secret_page)
+    assert "local (loopback)" in text and "127.0.0.1:18080" in text
+    assert f"page text from start_url (redacted, at most {len(secret_page)} chars)" in text
+    assert "at most 2 call(s), 8000 tokens" in text
+    assert "sk-test" not in text and "Ada" not in text and TASK.goal not in text  # sizes only, never content
+    remote = OpenAICompatibleProvider("https://user-free.example.net/v1", "m")
+    text = disclosure(TASK, remote, CFG, None)
+    assert "CLOUD (leaves this machine)" in text and "no page content" in text

@@ -42,7 +42,7 @@ from .context import SYSTEM_PROMPT, build_user_prompt
 __all__ = [
     "BudgetExceeded", "Completion", "PlannerConfig", "PlannerError", "Provider", "ScopeViolation", "Task",
     "Usage",
-    "load_config", "make_provider", "plan_task",
+    "disclosure", "load_config", "make_provider", "plan_task",
 ]
 
 PROVIDERS = ("disabled", "fake", "neoncoder", "openai_compatible", "anthropic")
@@ -122,6 +122,30 @@ def make_provider(cfg: PlannerConfig, *, allow_cloud_flag: bool = False) -> Prov
     if not provider.is_local and not (cfg.allow_cloud and allow_cloud_flag):
         raise PlannerError("base_url is not loopback (cloud/remote): set allow_cloud = true and pass --allow-cloud")
     return provider
+
+
+def disclosure(task: Task, provider: Provider, cfg: PlannerConfig, observation: str | None) -> str:
+    """Say, before any model call, where the request goes and what it contains (no content is echoed)."""
+    from ..evidence import redact_url
+    from .context import MAX_OBSERVATION_CHARS
+
+    where = getattr(provider, "base_url", None) or ("Anthropic API" if cfg.provider == "anthropic" else "in-process")
+    if not provider.is_local:
+        kind = "CLOUD (leaves this machine)"
+    else:
+        kind = "local (loopback)" if getattr(provider, "base_url", None) else "local (no network)"
+    max_calls = min(cfg.max_calls, task.budgets.max_model_calls or cfg.max_calls)
+    max_tokens = min(cfg.max_tokens, task.budgets.max_model_tokens or cfg.max_tokens)
+    sent = [f"system prompt ({len(SYSTEM_PROMPT)} chars)",
+            f"task goal ({len(task.goal)} chars), start_url, allowed_origins, max_steps, submit_forms"]
+    if observation:
+        sent.append(f"page text from start_url (redacted, at most {min(len(observation), MAX_OBSERVATION_CHARS)} chars)")
+    else:
+        sent.append("no page content")
+    return (f"planner: {provider.name} -> {redact_url(str(where))} [{kind}]\n"
+            f"  sends: {'; '.join(sent)}\n"
+            f"  never sends: typed form values, API keys, cookies, evidence files\n"
+            f"  limits: at most {max_calls} call(s), {max_tokens} tokens in total")
 
 
 def plan_task(task: Task, provider: Provider, cfg: PlannerConfig,
