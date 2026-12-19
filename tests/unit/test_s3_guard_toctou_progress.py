@@ -223,3 +223,11 @@ def test_missing_element_info_fails_closed():
     assert not Policy.for_plan(plan).check_runtime(click, None, f"{ORG}/index.html").allowed
     s = scope_for(click, None, f"{ORG}/index.html")
     assert s.kind == "ui" and s.nav_target is None and not s.mutations
+
+
+def test_websockets_are_always_blocked_as_evidence():
+    g = _g(ActionScope("a", "navigate", f"{ORG}/ws.html"))
+    ok, reason = g.check_websocket("ws://127.0.0.1:8000/ws")
+    assert not ok and "not permitted" in reason
+    assert not g.check_websocket("wss://evil.example/ws")[0]
+    assert [e.layer for e in g.events] == ["websocket", "websocket"] and not any(e.violation for e in g.events)

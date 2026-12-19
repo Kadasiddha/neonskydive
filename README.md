@@ -18,7 +18,7 @@ actions inside a browser it launches itself, and checks every step — and every
   form method and action, credential and hidden fields, file inputs, downloads, `mailto:`/`tel:` links.
 - **Per-action network scope**: each step may only navigate where it says and may only send the state-changing
   requests it was granted. Enforced by a Playwright route handler and a loopback egress proxy that also sees
-  redirect hops.
+  redirect hops. WebSockets are refused.
 - **Race-safe input**: the element is pinned when authorized and re-checked just before typing or clicking.
 - **Bounded execution**: step, time, attempt, memory, model-call and model-token budgets; Ctrl-C stops safely.
 - **Safe retries and recovery**: only idempotent or not-yet-dispatched steps retry; a click with an unknown

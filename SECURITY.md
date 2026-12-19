@@ -20,6 +20,7 @@ the code enforces and what the test suite checks; anything not listed is not a g
 | Page content | Page text is data. It is redacted, truncated and stored as `untrusted_page_text`; it never becomes an instruction. |
 | Origins | Only origins in `allowed_origins` are contacted. Every request is checked twice: by a Playwright route handler (first hop, knows the method and whether it is a top-level navigation) and by a loopback egress proxy (every hop, including redirects). |
 | Side effects (per action) | Each action gets a scope: where it may navigate and which state-changing requests (`POST/PUT/PATCH/DELETE` + path) it may send. Same-origin side effects need an explicit grant in `permissions.requests` and on the action. Form submission needs `permissions.submit_forms`. |
+| WebSockets | Refused before connecting, on every origin; each refusal is recorded in the step's guard events. |
 | Idle page | Navigations or state-changing requests while no action runs (timers, beacons) are blocked and stop the run. |
 | Authorization vs. execution race | The element is pinned when it is authorized and re-checked (identity + fingerprint) just before input; if it changed or was replaced, nothing is sent. A change *during* the click is caught by the per-action network scope. |
 | Inputs | Password, credential-like, hidden and file inputs are refused. Typed values are never written to receipts (only their length). |
@@ -33,7 +34,8 @@ the code enforces and what the test suite checks; anything not listed is not a g
 - **HTTPS beyond the first hop:** the egress proxy sees only `CONNECT host:port` for HTTPS, so for redirect hops
   to an *allowed* HTTPS origin it cannot check the method or path. Off-origin hops are still refused.
 - **Same-origin GET redirect hops** are not path-checked against the action's navigation target.
-- **WebSockets and other non-HTTP channels** on an allowed origin are only origin-checked.
+- **Other non-HTTP channels** (for example WebRTC) are not specifically handled. WebSockets are refused
+  before connecting (recorded as evidence), because their messages cannot be inspected per action.
 - **Risky-label detection** is keyword-based and will both over- and under-trigger. Treat the origin allow-list
   and per-action request grants as the real boundary.
 - **The local machine is trusted.** Anyone who can edit the plan, the config or the environment can authorize

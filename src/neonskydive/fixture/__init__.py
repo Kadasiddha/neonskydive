@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlsplit
 SITE_DIR = Path(__file__).parent / "site"
 _PAGES = {"/": "index.html", "/index.html": "index.html", "/about.html": "about.html",
           "/hostile.html": "hostile.html", "/redirect.html": "redirect.html", "/toctou.html": "toctou.html",
-          "/idle.html": "idle.html", "/loop.html": "loop.html"}
+          "/idle.html": "idle.html", "/loop.html": "loop.html", "/ws.html": "ws.html"}
 _REDIRECTS = {"/go-external": "https://evil.example/landing", "/go-internal": "/about.html"}
 _MAX_BODY = 16 * 1024
 

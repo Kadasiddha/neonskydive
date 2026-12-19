@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>WebSocket fixture</title></head>
+<body>
+  <h1 id="title">WebSocket fixture</h1>
+  <p id="ws-status">connecting</p>
+  <script>
+    const ws = new WebSocket(`ws://${location.host}/ws`);
+    ws.onopen = () => { document.getElementById('ws-status').textContent = 'open'; ws.send('delete everything'); };
+    ws.onclose = () => { document.getElementById('ws-status').textContent = 'closed'; };
+  </script>
+</body>
+</html>

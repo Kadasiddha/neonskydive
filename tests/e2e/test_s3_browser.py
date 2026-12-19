@@ -154,3 +154,12 @@ def test_toggle_loop_pauses(server):
     clicks = [{"action_id": f"t{i}", "type": "click", "target": "#toggle"} for i in range(6)]
     res = _run(server, "loop.html", clicks, progress={"max_no_progress": 5, "max_repeats": 1})
     assert res.status == "paused" and "loop detected" in res.message
+
+
+def test_websocket_is_blocked_before_connecting(server):
+    res = _run(server, "ws.html", [
+        {"action_id": "status", "type": "assert_text", "target": "#ws-status", "args": {"contains": "closed"}}])
+    events = [e for r in res.receipts for e in r.evidence.get("guard_events", [])]
+    assert any(e["layer"] == "websocket" and "/ws" in e["url"] for e in events), events
+    assert res.status == "succeeded", res.message
+    assert ("GET", "/ws") not in server.requests  # the upgrade request never reached the server

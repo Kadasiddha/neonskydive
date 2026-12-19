@@ -103,6 +103,8 @@ class PlaywrightAdapter:
             accept_downloads=False, service_workers="block", java_script_enabled=True,
         )
         self._context.route("**/*", self._route)
+        # Without connect_to_server() the socket is never connected; closing it tells the page it failed.
+        self._context.route_web_socket("**/*", self._route_ws)
         self._page = self._context.new_page()
         self.set_action_timeout(action_timeout_s)
 
@@ -124,6 +126,11 @@ class PlaywrightAdapter:
             route.continue_()
         else:
             route.abort("blockedbyclient")
+
+    def _route_ws(self, ws: Any) -> None:
+        if self.guard is not None:
+            self.guard.check_websocket(ws.url)
+        ws.close(code=1008, reason="blocked by NeonSkydive policy")
 
     def close(self) -> None:
         for obj, meth in ((self._context, "close"), (self._browser, "close"), (self._pw, "stop"),

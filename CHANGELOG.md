@@ -4,6 +4,9 @@ All notable changes are recorded here. The format follows [Keep a Changelog](htt
 and the project uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
 ## [Unreleased]
+### Security
+- WebSocket connections are refused before connecting and recorded as guard events (their messages cannot be
+  inspected or scoped per action). Previously they were only origin-checked.
 
 ## [0.1.0] - unreleased (first public version, pre-alpha)
 ### Added

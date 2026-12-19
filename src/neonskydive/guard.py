@@ -114,6 +114,17 @@ class RequestGuard:
                                    violation=True, action_id=aid)
         return True, "allowed"
 
+    def check_websocket(self, url: str) -> tuple[bool, str]:
+        """WebSockets are never allowed: their messages cannot be inspected or scoped per action.
+
+        Blocking is recorded as evidence, not a violation: the connection never opens, so nothing was sent.
+        """
+        scope = self.scope
+        aid = scope.action_id if scope else None
+        reason = ("origin not in allow-list" if not self.origin_allowed(url)
+                  else "WebSocket connections are not permitted (messages cannot be inspected)")
+        return self._block("websocket", "WS", url, reason, violation=False, action_id=aid)
+
     def _block(self, layer: str, method: str, url: str, reason: str, *, violation: bool,
                action_id: str | None) -> tuple[bool, str]:
         with self._lock:
